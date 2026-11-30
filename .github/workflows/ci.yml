@@ -24,6 +24,25 @@ jobs:
 
   backend:
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: bigprojet
+          MYSQL_USER: ci_user
+          MYSQL_PASSWORD: ci_test_password
+          MYSQL_ROOT_PASSWORD: ci_root_test_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --protocol=tcp -h 127.0.0.1 -u root -pci_root_test_password --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/bigprojet?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: ci_user
+      SPRING_DATASOURCE_PASSWORD: ci_test_password
     defaults:
       run:
         working-directory: backend
@@ -35,6 +54,5 @@ jobs:
           java-version: '17'
           cache: maven
       - run: chmod +x mvnw
-    
-      - run: ./mvnw -B -e test
+      - run: ./mvnw -B test
       - run: ./mvnw -B package -DskipTests
