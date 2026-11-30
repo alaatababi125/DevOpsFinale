@@ -35,5 +35,6 @@ jobs:
           java-version: '17'
           cache: maven
       - run: chmod +x mvnw
-      - run: ./mvnw -B test
+    
+      - run: ./mvnw -B -e test
       - run: ./mvnw -B package -DskipTests
